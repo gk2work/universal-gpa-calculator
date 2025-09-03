@@ -5,503 +5,559 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Universal GPA Calculator</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #0d9488; /* Teal-600 */
-            --primary-hover: #0f766e; /* Teal-700 */
-            --background-color: #f0fdfa; /* Teal-50 */
-            --card-background: #ffffff;
-            --text-primary: #111827;
-            --text-secondary: #4b5563;
+            --primary-color: #4f46e5; /* Indigo 600 */
+            --primary-hover: #4338ca; /* Indigo 700 */
+            --secondary-color: #64748b; /* Slate 500 */
         }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
         body {
             font-family: 'Inter', sans-serif;
-            background-color: var(--background-color);
+            background-color: #f1f5f9; /* Slate 100 */
         }
-
-        .form-select, .form-input {
-            transition: all 0.2s ease-in-out;
+        .transition-all {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .form-select:focus, .form-input:focus {
-            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.4);
-            border-color: var(--primary-color);
-        }
-
-        .subject-row {
-            animation: fadeIn 0.5s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        /* Accordion styles for methodology section */
-        .accordion-item {
-            transition: background-color 0.3s ease;
-        }
-        .accordion-item.highlight {
-            background-color: #ccfbf1; /* Teal-100 */
-            border-left-width: 4px;
-            border-color: var(--primary-color);
-        }
-        .accordion-content {
+        .max-h-0 {
             max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.4s ease-in-out, padding 0.4s ease-in-out;
         }
-        #methodology-content {
-             max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.5s ease-in-out;
+        .max-h-screen {
+            max-height: 1000px; /* A large enough value for smooth transition */
+        }
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url('data:image/svg+xml;charset=UTF-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="text-gray-400"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>');
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.25em 1.25em;
+            padding-right: 2.5rem;
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+        .btn-secondary {
+            background-color: #e2e8f0; /* Slate 200 */
+            color: #334155; /* Slate 700 */
+        }
+        .btn-secondary:hover {
+            background-color: #cbd5e1; /* Slate 300 */
+        }
+        .focus-ring {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.4);
+        }
+        .result-card {
+            border-top: 4px solid var(--primary-color);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
         }
     </style>
 </head>
-<body class="antialiased text-gray-800">
+<body class="antialiased text-slate-800">
 
-    <div class="min-h-screen container mx-auto px-4 py-8">
-        <div class="w-full max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden">
-            
-            <!-- Header Section -->
-            <div class="p-6 md:p-8 bg-gradient-to-r from-teal-500 to-cyan-600 text-white">
-                <h1 class="text-3xl md:text-4xl font-bold">Universal GPA Calculator</h1>
-                <p class="mt-2 text-teal-100">Convert academic grades from select African nations to global scales.</p>
-            </div>
-            
-            <div class="p-6 md:p-8 space-y-8">
-                <!-- Main Form Section -->
-                <div class="space-y-6">
-                    <!-- Step 1: Country and Board Selection -->
-                    <fieldset>
-                        <legend class="text-xl font-semibold text-gray-800 mb-4">Select Your Academic System</legend>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label for="country-select" class="block text-sm font-medium text-gray-700">Country</label>
-                                <select id="country-select" class="form-select mt-1 block w-full pl-3 pr-10 py-2.5 text-base border-gray-300 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm rounded-md">
-                                    <option value="">-- Choose a country --</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label for="board-select" class="block text-sm font-medium text-gray-700">Examination Board</label>
-                                <select id="board-select" disabled class="form-select mt-1 block w-full pl-3 pr-10 py-2.5 text-base border-gray-300 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm rounded-md bg-gray-50 cursor-not-allowed">
-                                    <option value="">-- Choose a board --</option>
-                                </select>
-                            </div>
-                        </div>
-                    </fieldset>
+    <div class="min-h-screen w-full bg-slate-50 flex items-center justify-center p-4">
+        <div class="container mx-auto max-w-4xl space-y-8">
+        
+            <header class="text-center">
+                <h1 class="text-4xl md:text-5xl font-bold text-slate-900">Universal GPA Calculator</h1>
+                <p class="text-lg text-slate-600 mt-2">Convert international grades with verified, transparent logic.</p>
+            </header>
 
-                    <!-- Step 2: Enter Grades -->
-                    <fieldset id="grades-fieldset" class="hidden">
-                        <legend class="text-xl font-semibold text-gray-800 mb-4">Enter Subjects & Grades</legend>
-                        <div id="grades-container" class="space-y-3">
-                            <!-- Grade input rows will be dynamically inserted here -->
+            <main class="bg-white p-6 md:p-8 rounded-2xl shadow-xl">
+
+                <!-- Section 1: System Selection -->
+                <section class="mb-8">
+                    <h2 class="text-xl font-bold mb-4 border-b pb-3 text-slate-800">Select Your Academic System</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                        <div>
+                            <label for="country-select" class="block text-sm font-medium text-slate-700 mb-1">Country</label>
+                            <select id="country-select" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"></select>
                         </div>
-                        <div class="mt-4">
-                            <button id="add-subject-btn" class="w-full bg-teal-100 text-teal-800 font-semibold py-2 px-4 rounded-lg hover:bg-teal-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-colors flex items-center justify-center gap-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
-                                Add Another Subject
+                        <div>
+                            <label for="board-select" class="block text-sm font-medium text-slate-700 mb-1">Examination Board</label>
+                            <select id="board-select" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all bg-slate-50" disabled></select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 2: Grade Entry -->
+                <section>
+                    <h2 class="text-xl font-bold mb-4 border-b pb-3 text-slate-800">Enter Subjects & Grades</h2>
+                    <div id="grades-container" class="space-y-4 my-4">
+                        <!-- Subject rows will be dynamically added here -->
+                    </div>
+                    <div class="flex items-center justify-between flex-wrap gap-4 mt-6">
+                        <div class="flex items-center gap-4">
+                            <button id="add-subject-btn" class="px-5 py-2.5 btn-primary font-semibold rounded-lg focus:focus-ring transition-all flex items-center gap-2" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/></svg>
+                                Add Subject
                             </button>
+                            <button id="calculate-gpa-btn" class="px-5 py-2.5 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 focus:focus-ring transition-all" disabled>Calculate GPA</button>
                         </div>
-                    </fieldset>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="flex flex-col sm:flex-row gap-4 pt-4 border-t border-gray-200">
-                    <button id="calculate-btn" disabled class="w-full flex items-center justify-center gap-2 bg-teal-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 disabled:bg-gray-300 disabled:cursor-not-allowed transition-all shadow-md">
-                        Calculate GPA
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
-                    </button>
-                    <button id="clear-btn" class="w-full sm:w-auto bg-gray-200 text-gray-700 font-bold py-3 px-6 rounded-lg hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition-all">
-                        Clear All
-                    </button>
-                </div>
-
-                <!-- Results Section -->
-                <div id="results-section" class="hidden pt-8 border-t border-gray-200">
-                    <h2 class="text-2xl font-bold text-center mb-6">Your Calculated GPA</h2>
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-center">
-                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 relative"><p class="text-sm text-blue-700 font-medium">4.0 Scale GPA</p><p id="result-gpa4" class="text-3xl font-bold text-blue-900">0.00</p><button class="copy-btn absolute top-2 right-2 p-1.5 rounded-full text-blue-500 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-400" data-clipboard-target="#result-gpa4" title="Copy GPA"><span class="copy-icon"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M7 9a2 2 0 012-2h6a2 2 0 012 2v6a2 2 0 01-2 2H9a2 2 0 01-2-2V9z" /><path d="M5 3a2 2 0 00-2 2v6a2 2 0 002 2V5h6a2 2 0 00-2-2H5z" /></svg></span><span class="success-icon hidden"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg></span></button></div>
-                        <div class="bg-green-50 p-4 rounded-lg border border-green-200 relative"><p class="text-sm text-green-700 font-medium">5.0 Scale GPA</p><p id="result-gpa5" class="text-3xl font-bold text-green-900">0.00</p><button class="copy-btn absolute top-2 right-2 p-1.5 rounded-full text-green-500 hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-green-400" data-clipboard-target="#result-gpa5" title="Copy GPA"><span class="copy-icon"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M7 9a2 2 0 012-2h6a2 2 0 012 2v6a2 2 0 01-2 2H9a2 2 0 01-2-2V9z" /><path d="M5 3a2 2 0 00-2 2v6a2 2 0 002 2V5h6a2 2 0 00-2-2H5z" /></svg></span><span class="success-icon hidden"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg></span></button></div>
-                        <div class="bg-purple-50 p-4 rounded-lg border border-purple-200 relative"><p class="text-sm text-purple-700 font-medium">7.0 Scale GPA</p><p id="result-gpa7" class="text-3xl font-bold text-purple-900">0.00</p><button class="copy-btn absolute top-2 right-2 p-1.5 rounded-full text-purple-500 hover:bg-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-400" data-clipboard-target="#result-gpa7" title="Copy GPA"><span class="copy-icon"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M7 9a2 2 0 012-2h6a2 2 0 012 2v6a2 2 0 01-2 2H9a2 2 0 01-2-2V9z" /><path d="M5 3a2 2 0 00-2 2v6a2 2 0 002 2V5h6a2 2 0 00-2-2H5z" /></svg></span><span class="success-icon hidden"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg></span></button></div>
-                        <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 relative"><p class="text-sm text-yellow-700 font-medium">Upper Bound %</p><p id="result-percent" class="text-3xl font-bold text-yellow-900">0.0%</p><button class="copy-btn absolute top-2 right-2 p-1.5 rounded-full text-yellow-500 hover:bg-yellow-100 focus:outline-none focus:ring-2 focus:ring-yellow-400" data-clipboard-target="#result-percent" title="Copy Percentage"><span class="copy-icon"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M7 9a2 2 0 012-2h6a2 2 0 012 2v6a2 2 0 01-2 2H9a2 2 0 01-2-2V9z" /><path d="M5 3a2 2 0 00-2 2v6a2 2 0 002 2V5h6a2 2 0 00-2-2H5z" /></svg></span><span class="success-icon hidden"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg></span></button></div>
+                        <button id="reset-btn" class="px-5 py-2.5 btn-secondary font-semibold rounded-lg focus:focus-ring transition-all">Reset</button>
                     </div>
-                    <div class="mt-8">
-                        <h3 class="text-xl font-semibold mb-4">Detailed Conversion Breakdown</h3>
-                        <div class="overflow-x-auto rounded-lg border border-gray-200"><table class="min-w-full divide-y divide-gray-200"><thead class="bg-gray-50"><tr><th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th><th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Your Grade</th><th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">4.0 Scale</th><th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">5.0 Scale</th><th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">7.0 Scale</th><th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Upper Bound %</th></tr></thead><tbody id="results-table-body" class="bg-white divide-y divide-gray-200"></tbody></table></div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                </section>
+                
+            </main>
 
-        <!-- Methodology Documentation Section -->
-         <div class="w-full max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl mt-8">
-            <button id="methodology-toggle" class="w-full text-left p-6 md:p-8 flex justify-between items-center rounded-2xl hover:bg-gray-50 transition-colors">
-                 <h2 class="text-2xl font-bold text-gray-900">Calculation Methodology</h2>
-                 <svg id="methodology-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transform transition-transform text-gray-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
-            </button>
-            <div id="methodology-content" class="px-6 md:px-8">
-                 <div class="py-6 border-t border-gray-200">
-                    <p class="text-gray-600 mb-6">This calculator uses a standardized conversion framework. Each grade is mapped to its official percentage range, and the <strong>upper bound</strong> of that range is used as a universal anchor for percentage conversion. This percentage is then mapped to the standard U.S. 4.0 GPA scale. All other scales (5.0, 7.0) are derived mathematically from the 4.0 value to ensure consistency. Click on a system below for specific details.</p>
-                    <div id="accordion-container" class="space-y-2">
-                        <!-- Accordion items will be generated by JS -->
+            <!-- Results Section -->
+            <section id="results-container" class="mt-8 hidden">
+                <h2 class="text-2xl font-bold text-center mb-6 text-slate-800">Your Calculated GPA</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div id="result-card-4" class="bg-white p-5 rounded-xl shadow-lg text-center relative result-card"></div>
+                    <div id="result-card-5" class="bg-white p-5 rounded-xl shadow-lg text-center relative result-card"></div>
+                    <div id="result-card-7" class="bg-white p-5 rounded-xl shadow-lg text-center relative result-card"></div>
+                    <div id="result-card-pct" class="bg-white p-5 rounded-xl shadow-lg text-center relative result-card"></div>
+                </div>
+                <div id="results-table-container" class="mt-6 bg-white p-6 rounded-xl shadow-lg"></div>
+            </section>
+
+
+            <!-- Methodology Section -->
+            <section class="mt-8">
+                <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8">
+                    <h2 class="text-xl font-bold text-slate-800 mb-4 border-b border-slate-200 pb-3">Calculation Methodology</h2>
+                    <div id="methodology-details" class="pt-2">
+                        <p class="text-slate-600">Select a country and examination board to see the detailed conversion logic.</p>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 
-    <script>
-        // --- DATA STORE ---
-        // This object contains all the grading information based on the provided research.
-        const gradingData = {
-            "WAEC Nations": {
-                "WAEC / NECO": {
-                    methodology: "The West African Senior School Certificate (WASSCE) uses a nine-point scale from A1 (best) to F9 (fail). Grades C6 and above are considered 'credits' required for university entry. Our calculation maps each grade (e.g., B2: 70-74%) to its upper bound percentage (74.0%) for conversion.",
-                    grades: [
-                        { symbol: 'A1', desc: 'Excellent', points: 8, val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 },
-                        { symbol: 'B2', desc: 'Very Good', points: 7, val4: 3.00, val5: 3.75, val7: 5.25, upperPct: 74.0 },
-                        { symbol: 'B3', desc: 'Good', points: 6, val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 69.0 },
-                        { symbol: 'C4', desc: 'Credit', points: 5, val4: 2.30, val5: 2.88, val7: 4.03, upperPct: 64.0 },
-                        { symbol: 'C5', desc: 'Credit', points: 4, val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 59.0 },
-                        { symbol: 'C6', desc: 'Credit', points: 3, val4: 1.70, val5: 2.13, val7: 2.98, upperPct: 54.0 },
-                        { symbol: 'D7', desc: 'Pass', points: 0, val4: 1.00, val5: 1.25, val7: 1.75, upperPct: 49.0 },
-                        { symbol: 'E8', desc: 'Pass', points: 0, val4: 0.70, val5: 0.88, val7: 1.23, upperPct: 44.0 },
-                        { symbol: 'F9', desc: 'Fail', points: 0, val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 39.0 },
-                    ]
-                }
-            },
-            "Kenya": {
-                "KNEC (KCSE)": {
-                     methodology: "The Kenya Certificate of Secondary Education (KCSE) uses a 12-point scale (A to E) for individual subjects. The official result is a 'Mean Grade' (e.g., B+), but this is not a GPA. For accurate conversion, this calculator processes each individual subject grade and averages the results, which is the standard international practice.",
-                     grades: [
-                        { symbol: 'A', points: 12, val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: 'A-', points: 11, val4: 3.70, val5: 4.63, val7: 6.48, upperPct: 79.0 }, { symbol: 'B+', points: 10, val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 74.0 }, { symbol: 'B', points: 9, val4: 3.00, val5: 3.75, val7: 5.25, upperPct: 69.0 }, { symbol: 'B-', points: 8, val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 64.0 }, { symbol: 'C+', points: 7, val4: 2.30, val5: 2.88, val7: 4.03, upperPct: 59.0 }, { symbol: 'C', points: 6, val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 54.0 }, { symbol: 'C-', points: 5, val4: 1.70, val5: 2.13, val7: 2.98, upperPct: 49.0 }, { symbol: 'D+', points: 4, val4: 1.30, val5: 1.63, val7: 2.28, upperPct: 44.0 }, { symbol: 'D', points: 3, val4: 1.00, val5: 1.25, val7: 1.75, upperPct: 39.0 }, { symbol: 'D-', points: 2, val4: 0.70, val5: 0.88, val7: 1.23, upperPct: 34.0 }, { symbol: 'E', points: 1, val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 29.0 },
-                    ]
-                }
-            },
-            "Uganda": {
-                "UNEB (UACE)": {
-                    methodology: "The Uganda Advanced Certificate of Education (UACE) is an A-Level equivalent. Final grades are awarded as Principal Passes (A-E), Subsidiary Passes (O), or Fails (F). These final letter grades, which appear on the certificate, are used for conversion.",
-                    grades: [
-                        { symbol: 'A', points: 6, val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: 'B', points: 5, val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 79.0 }, { symbol: 'C', points: 4, val4: 3.00, val5: 3.75, val7: 5.25, upperPct: 69.0 }, { symbol: 'D', points: 3, val4: 2.30, val5: 2.88, val7: 4.03, upperPct: 64.0 }, { symbol: 'E', points: 2, val4: 1.70, val5: 2.13, val7: 2.98, upperPct: 49.0 }, { symbol: 'O', points: 1, val4: 1.00, val5: 1.25, val7: 1.75, upperPct: 39.0 }, { symbol: 'F', points: 0, val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 34.0 },
-                    ]
-                }
-            },
-            "Tanzania": {
-                "NECTA (ACSEE)": {
-                    methodology: "The Advanced Certificate of Secondary Education Examination (ACSEE) uses letter grades A-E for principal passes. For local university admission, these are assigned points on an inverse scale (A=1, B=2, etc.). Our calculator uses the standard letter grades for conversion to global scales.",
-                    grades: [
-                        { symbol: 'A', points: 1, val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: 'B', points: 2, val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 79.0 }, { symbol: 'C', points: 3, val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 69.0 }, { symbol: 'D', points: 4, val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 59.0 }, { symbol: 'E', points: 5, val4: 1.30, val5: 1.63, val7: 2.28, upperPct: 49.0 }, { symbol: 'S', points: 6, val4: 1.00, val5: 1.25, val7: 1.75, upperPct: 39.0 }, { symbol: 'F', points: 7, val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 34.0 },
-                    ]
-                }
-            },
-            "Zambia": {
-                "ECZ": {
-                    methodology: "The Zambian School Certificate uses a nine-point numeric scale, where 1 is the highest (Distinction) and 9 is the lowest (Unsatisfactory). Each number corresponds to a clearly defined percentage range which is used for conversion.",
-                    grades: [
-                        { symbol: '1', desc: 'Distinction', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: '2', desc: 'Distinction', val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 74.0 }, { symbol: '3', desc: 'Merit', val4: 3.00, val5: 3.75, val7: 5.25, upperPct: 69.0 }, { symbol: '4', desc: 'Merit', val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 64.0 }, { symbol: '5', desc: 'Credit', val4: 2.30, val5: 2.88, val7: 4.03, upperPct: 59.0 }, { symbol: '6', desc: 'Credit', val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 54.0 }, { symbol: '7', desc: 'Satisfactory', val4: 1.70, val5: 2.13, val7: 2.98, upperPct: 49.0 }, { symbol: '8', desc: 'Satisfactory', val4: 1.30, val5: 1.63, val7: 2.28, upperPct: 44.0 }, { symbol: '9', desc: 'Unsatisfactory', val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 39.0 },
-                    ]
-                }
-            },
-            "Malawi": {
-                "MANEB (MSCE)": {
-                    methodology: "The Malawi School Certificate of Education (MSCE) uses a nine-point numeric scale (1=highest). University admission is based on an aggregate score from the best six subjects. The numeric grades are converted for the GPA calculation.",
-                    grades: [
-                        { symbol: '1', desc: 'Distinction', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: '2', desc: 'Distinction', val4: 3.70, val5: 4.63, val7: 6.48, upperPct: 79.0 }, { symbol: '3', desc: 'Credit', val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 74.0 }, { symbol: '4', desc: 'Credit', val4: 3.00, val5: 3.75, val7: 5.25, upperPct: 69.0 }, { symbol: '5', desc: 'Credit', val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 64.0 }, { symbol: '6', desc: 'Credit', val4: 2.30, val5: 2.88, val7: 4.03, upperPct: 59.0 }, { symbol: '7', desc: 'Pass', val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 54.0 }, { symbol: '8', desc: 'Pass', val4: 1.70, val5: 2.13, val7: 2.98, upperPct: 49.0 }, { symbol: '9', desc: 'Fail', val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 44.0 },
-                    ]
-                }
-            },
-            "Zimbabwe": {
-                "ZIMSEC (A-Level)": {
-                    methodology: "The ZIMSEC A-Level qualification is benchmarked to the UK's GCE A-Level standard. It uses a letter scale from A (best) to E, with U representing a fail. These grades are converted to calculate the GPA.",
-                    grades: [
-                        { symbol: 'A', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: 'B', val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 79.0 }, { symbol: 'C', val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 69.0 }, { symbol: 'D', val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 59.0 }, { symbol: 'E', val4: 1.30, val5: 1.63, val7: 2.28, upperPct: 49.0 }, { symbol: 'U', val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 39.0 },
-                    ]
-                }
-            },
-            "South Africa": {
-                "DBE / IEB (NSC)": {
-                    methodology: "The National Senior Certificate (NSC) uses a seven-level rating scale (7=highest). Both the public (DBE) and private (IEB) boards use this scale, which is quality assured by Umalusi. University admission is based on an Admission Point Score (APS), while this calculator converts the 1-7 levels.",
-                    grades: [
-                        { symbol: '7', desc: 'Outstanding', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: '6', desc: 'Meritorious', val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 79.0 }, { symbol: '5', desc: 'Substantial', val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 69.0 }, { symbol: '4', desc: 'Adequate', val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 59.0 }, { symbol: '3', desc: 'Moderate', val4: 1.30, val5: 1.63, val7: 2.28, upperPct: 49.0 }, { symbol: '2', desc: 'Elementary', val4: 0.70, val5: 0.88, val7: 1.23, upperPct: 39.0 }, { symbol: '1', desc: 'Not Achieved', val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 29.0 },
-                    ]
-                }
-            },
-             "Cambridge IGCSE Nations": {
-                "IGCSE / O-Level": {
-                    methodology: "This applies to countries like Lesotho, Eswatini, Botswana, and Namibia. The IGCSE/O-Level uses an A* to G/U scale. Cambridge also provides a Percentage Uniform Mark (PUM) which indicates where a candidate lies within a grade band. Our conversion is based on these standardized bands.",
-                    grades: [
-                        { symbol: 'A*', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: 'A', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 89.0 }, { symbol: 'B', val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 79.0 }, { symbol: 'C', val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 69.0 }, { symbol: 'D', val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 59.0 }, { symbol: 'E', val4: 1.30, val5: 1.63, val7: 2.28, upperPct: 49.0 }, { symbol: 'F', val4: 0.70, val5: 0.88, val7: 1.23, upperPct: 39.0 }, { symbol: 'G', val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 29.0 }, { symbol: 'U', val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 19.0 },
-                    ]
-                }
-            },
-            "Cambridge A-Level Nations": {
-                "A-Level": {
-                    methodology: "This applies to countries like Mauritius and Seychelles which use the direct Cambridge GCE A-Level system. The grading scale is A* to E for passing grades. The conversion is based on the standardized PUM (Percentage Uniform Mark) ranges provided by Cambridge.",
-                    grades: [
-                        { symbol: 'A*', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: 'A', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 89.0 }, { symbol: 'B', val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 79.0 }, { symbol: 'C', val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 69.0 }, { symbol: 'D', val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 59.0 }, { symbol: 'E', val4: 1.30, val5: 1.63, val7: 2.28, upperPct: 49.0 }, { symbol: 'U', val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 39.0 },
-                    ]
-                }
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const gradingData = {
+        "Nigeria": {
+            "WAEC / NECO / NABTEB": {
+                methodology: `
+                    <h4 class='font-semibold text-slate-800 mb-2'>Native Grading System</h4>
+                    <p class='text-sm text-slate-600 mb-3'>The examination boards in Nigeria (<strong>WAEC, NECO, NABTEB</strong>) use a functionally identical nine-point scale for the Senior School Certificate Examination (SSCE). For university admission, grades have official point values:</p>
+                    <div class='overflow-x-auto rounded border border-slate-200 mb-4'><table class='min-w-full text-sm'><thead class='bg-slate-50'><tr><th class='p-2 text-left font-medium'>Grade</th><th class='p-2 text-left font-medium'>Description</th><th class='p-2 text-left font-medium'>Official Points</th></tr></thead><tbody class='bg-white divide-y divide-slate-200'><tr><td class='p-2'>A1</td><td class='p-2'>Excellent</td><td class='p-2'>8</td></tr><tr><td class='p-2'>B2</td><td class='p-2'>Very Good</td><td class='p-2'>7</td></tr><tr><td class='p-2'>B3</td><td class='p-2'>Good</td><td class='p-2'>6</td></tr><tr><td class='p-2'>C4</td><td class='p-2'>Credit</td><td class='p-2'>5</td></tr><tr><td class='p-2'>C5</td><td class='p-2'>Credit</td><td class='p-2'>4</td></tr><tr><td class='p-2'>C6</td><td class='p-2'>Credit</td><td class='p-2'>3</td></tr><tr><td class='p-2'>D7, E8, F9</td><td class='p-2'>Pass / Fail</td><td class='p-2'>0</td></tr></tbody></table></div>
+                    <h4 class='font-semibold text-slate-800 mb-2'>International Conversion Logic</h4>
+                    <p class='text-sm text-slate-600'>1. Each grade is mapped to its official percentage range. For example, a <strong>B2</strong> is <strong>70-74%</strong>. <br>2. We use the <strong>upper bound</strong> of this range (74.0%) to find its 4.0 scale equivalent, which is <strong>3.00</strong>. <br>3. Other scales are derived mathematically from the 4.0 value (e.g., 5.0 scale is \`(3.00 / 4.0) * 5.0 = 3.75\`).</p>`,
+                grades: [
+                    { symbol: 'A1', desc: 'Excellent', points: 8, val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 },
+                    { symbol: 'B2', desc: 'Very Good', points: 7, val4: 3.00, val5: 3.75, val7: 5.25, upperPct: 74.0 },
+                    { symbol: 'B3', desc: 'Good', points: 6, val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 69.0 },
+                    { symbol: 'C4', desc: 'Credit', points: 5, val4: 2.30, val5: 2.88, val7: 4.03, upperPct: 64.0 },
+                    { symbol: 'C5', desc: 'Credit', points: 4, val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 59.0 },
+                    { symbol: 'C6', desc: 'Credit', points: 3, val4: 1.70, val5: 2.13, val7: 2.98, upperPct: 54.0 },
+                    { symbol: 'D7', desc: 'Pass', points: 0, val4: 1.00, val5: 1.25, val7: 1.75, upperPct: 49.0 },
+                    { symbol: 'E8', desc: 'Pass', points: 0, val4: 0.70, val5: 0.88, val7: 1.23, upperPct: 44.0 },
+                    { symbol: 'F9', desc: 'Fail', points: 0, val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 39.0 },
+                ]
             }
-        };
+        },
+        "WAEC Nations": {
+            "WAEC / NECO": {
+                methodology: `
+                    <h4 class='font-semibold text-slate-800 mb-2'>Native Grading System</h4>
+                    <p class='text-sm text-slate-600 mb-3'>The examination boards in this region (<strong>WAEC, NECO</strong>) use a functionally identical nine-point scale for the Senior School Certificate Examination (SSCE). For university admission, grades have official point values:</p>
+                    <div class='overflow-x-auto rounded border border-slate-200 mb-4'><table class='min-w-full text-sm'><thead class='bg-slate-50'><tr><th class='p-2 text-left font-medium'>Grade</th><th class='p-2 text-left font-medium'>Description</th><th class='p-2 text-left font-medium'>Official Points</th></tr></thead><tbody class='bg-white divide-y divide-slate-200'><tr><td class='p-2'>A1</td><td class='p-2'>Excellent</td><td class='p-2'>8</td></tr><tr><td class='p-2'>B2</td><td class='p-2'>Very Good</td><td class='p-2'>7</td></tr><tr><td class='p-2'>B3</td><td class='p-2'>Good</td><td class='p-2'>6</td></tr><tr><td class='p-2'>C4</td><td class='p-2'>Credit</td><td class='p-2'>5</td></tr><tr><td class='p-2'>C5</td><td class='p-2'>Credit</td><td class='p-2'>4</td></tr><tr><td class='p-2'>C6</td><td class='p-2'>Credit</td><td class='p-2'>3</td></tr><tr><td class='p-2'>D7, E8, F9</td><td class='p-2'>Pass / Fail</td><td class='p-2'>0</td></tr></tbody></table></div>
+                    <h4 class='font-semibold text-slate-800 mb-2'>International Conversion Logic</h4>
+                    <p class='text-sm text-slate-600'>1. Each grade is mapped to its official percentage range. For example, a <strong>B2</strong> is <strong>70-74%</strong>. <br>2. We use the <strong>upper bound</strong> of this range (74.0%) to find its 4.0 scale equivalent, which is <strong>3.00</strong>. <br>3. Other scales are derived mathematically from the 4.0 value (e.g., 5.0 scale is \`(3.00 / 4.0) * 5.0 = 3.75\`).</p>`,
+                grades: [
+                    { symbol: 'A1', desc: 'Excellent', points: 8, val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 },
+                    { symbol: 'B2', desc: 'Very Good', points: 7, val4: 3.00, val5: 3.75, val7: 5.25, upperPct: 74.0 },
+                    { symbol: 'B3', desc: 'Good', points: 6, val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 69.0 },
+                    { symbol: 'C4', desc: 'Credit', points: 5, val4: 2.30, val5: 2.88, val7: 4.03, upperPct: 64.0 },
+                    { symbol: 'C5', desc: 'Credit', points: 4, val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 59.0 },
+                    { symbol: 'C6', desc: 'Credit', points: 3, val4: 1.70, val5: 2.13, val7: 2.98, upperPct: 54.0 },
+                    { symbol: 'D7', desc: 'Pass', points: 0, val4: 1.00, val5: 1.25, val7: 1.75, upperPct: 49.0 },
+                    { symbol: 'E8', desc: 'Pass', points: 0, val4: 0.70, val5: 0.88, val7: 1.23, upperPct: 44.0 },
+                    { symbol: 'F9', desc: 'Fail', points: 0, val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 39.0 },
+                ]
+            }
+        },
+        "Kenya": {
+            "KNEC (KCSE)": {
+                 methodology: `
+                    <h4 class='font-semibold text-slate-800 mb-2'>Native Grading System</h4>
+                    <p class='text-sm text-slate-600 mb-3'>The official points for each grade used for calculating the Mean Grade are:</p>
+                    <div class='overflow-x-auto rounded border border-slate-200 mb-4'><table class='min-w-full text-sm'><thead class='bg-slate-50'><tr><th class='p-2 text-left font-medium'>Grade</th><th class='p-2 text-left font-medium'>Official Points</th></tr></thead><tbody class='bg-white divide-y divide-slate-200'><tr><td class='p-2'>A</td><td class='p-2'>12</td></tr><tr><td class='p-2'>A-</td><td class='p-2'>11</td></tr><tr><td class='p-2'>B+</td><td class='p-2'>10</td></tr><tr><td class='p-2'>B</td><td class='p-2'>9</td></tr><tr><td class='p-2'>B-</td><td class='p-2'>8</td></tr><tr><td class='p-2'>C+</td><td class='p-2'>7</td></tr><tr><td class='p-2'>C</td><td class='p-2'>6</td></tr><tr><td class='p-2'>C-</td><td class='p-2'>5</td></tr><tr><td class='p-2'>D+</td><td class='p-2'>4</td></tr><tr><td class='p-2'>D</td><td class='p-2'>3</td></tr><tr><td class='p-2'>D-</td><td class='p-2'>2</td></tr><tr><td class='p-2'>E</td><td class='p-2'>1</td></tr></tbody></table></div>
+                    <h4 class='font-semibold text-slate-800 mb-2'>International Conversion Logic</h4>
+                    <p class='text-sm text-slate-600'>1. This calculator converts individual subject grades, not the final 'Mean Grade'. A grade like <strong>B+</strong> (70-74%) is mapped to its upper bound of <strong>74.0%</strong>. <br>2. This percentage corresponds to a <strong>3.30</strong> on the 4.0 scale. <br>3. Other scales are derived from this base value.</p>`,
+                 grades: [
+                    { symbol: 'A', points: 12, val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: 'A-', points: 11, val4: 3.70, val5: 4.63, val7: 6.48, upperPct: 79.0 }, { symbol: 'B+', points: 10, val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 74.0 }, { symbol: 'B', points: 9, val4: 3.00, val5: 3.75, val7: 5.25, upperPct: 69.0 }, { symbol: 'B-', points: 8, val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 64.0 }, { symbol: 'C+', points: 7, val4: 2.30, val5: 2.88, val7: 4.03, upperPct: 59.0 }, { symbol: 'C', points: 6, val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 54.0 }, { symbol: 'C-', points: 5, val4: 1.70, val5: 2.13, val7: 2.98, upperPct: 49.0 }, { symbol: 'D+', points: 4, val4: 1.30, val5: 1.63, val7: 2.28, upperPct: 44.0 }, { symbol: 'D', points: 3, val4: 1.00, val5: 1.25, val7: 1.75, upperPct: 39.0 }, { symbol: 'D-', points: 2, val4: 0.70, val5: 0.88, val7: 1.23, upperPct: 34.0 }, { symbol: 'E', points: 1, val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 29.0 },
+                ]
+            }
+        },
+        "Uganda": {
+            "UNEB (UACE)": {
+                methodology: `
+                    <h4 class='font-semibold text-slate-800 mb-2'>Native Grading System</h4>
+                    <p class='text-sm text-slate-600 mb-3'>For local university admission, points are assigned as follows:</p>
+                    <div class='overflow-x-auto rounded border border-slate-200 mb-4'><table class='min-w-full text-sm'><thead class='bg-slate-50'><tr><th class='p-2 text-left font-medium'>Grade</th><th class='p-2 text-left font-medium'>Description</th><th class='p-2 text-left font-medium'>Official Points</th></tr></thead><tbody class='bg-white divide-y divide-slate-200'><tr><td class='p-2'>A</td><td class='p-2'>Principal Pass</td><td class='p-2'>6</td></tr><tr><td class='p-2'>B</td><td class='p-2'>Principal Pass</td><td class='p-2'>5</td></tr><tr><td class='p-2'>C</td><td class='p-2'>Principal Pass</td><td class='p-2'>4</td></tr><tr><td class='p-2'>D</td><td class='p-2'>Principal Pass</td><td class='p-2'>3</td></tr><tr><td class='p-2'>E</td><td class='p-2'>Principal Pass</td><td class='p-2'>2</td></tr><tr><td class='p-2'>O</td><td class='p-2'>Subsidiary Pass</td><td class='p-2'>1</td></tr><tr><td class='p-2'>F</td><td class='p-2'>Fail</td><td class='p-2'>0</td></tr></tbody></table></div>
+                    <h4 class='font-semibold text-slate-800 mb-2'>International Conversion Logic</h4>
+                    <p class='text-sm text-slate-600'>1. A grade of <strong>B</strong> (70-79%) is mapped to its upper bound of <strong>79.0%</strong>. <br>2. This corresponds to a <strong>3.30</strong> on the 4.0 scale. <br>3. All other scales are derived from this base value.</p>`,
+                grades: [
+                    { symbol: 'A', points: 6, val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: 'B', points: 5, val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 79.0 }, { symbol: 'C', points: 4, val4: 3.00, val5: 3.75, val7: 5.25, upperPct: 69.0 }, { symbol: 'D', points: 3, val4: 2.30, val5: 2.88, val7: 4.03, upperPct: 64.0 }, { symbol: 'E', points: 2, val4: 1.70, val5: 2.13, val7: 2.98, upperPct: 49.0 }, { symbol: 'O', points: 1, val4: 1.00, val5: 1.25, val7: 1.75, upperPct: 39.0 }, { symbol: 'F', points: 0, val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 34.0 },
+                ]
+            }
+        },
+        "Tanzania": {
+            "NECTA (ACSEE)": {
+                methodology: `
+                    <h4 class='font-semibold text-slate-800 mb-2'>Native Grading System</h4>
+                    <p class='text-sm text-slate-600 mb-3'>Local universities use an inverse point system where a lower score is better:</p>
+                    <div class='overflow-x-auto rounded border border-slate-200 mb-4'><table class='min-w-full text-sm'><thead class='bg-slate-50'><tr><th class='p-2 text-left font-medium'>Grade</th><th class='p-2 text-left font-medium'>Description</th><th class='p-2 text-left font-medium'>Official Points</th></tr></thead><tbody class='bg-white divide-y divide-slate-200'><tr><td class='p-2'>A</td><td class='p-2'>Excellent</td><td class='p-2'>1</td></tr><tr><td class='p-2'>B</td><td class='p-2'>Very Good</td><td class='p-2'>2</td></tr><tr><td class='p-2'>C</td><td class='p-2'>Good</td><td class='p-2'>3</td></tr><tr><td class='p-2'>D</td><td class='p-2'>Average</td><td class='p-2'>4</td></tr><tr><td class='p-2'>E</td><td class='p-2'>Satisfactory</td><td class='p-2'>5</td></tr><tr><td class='p-2'>S</td><td class='p-2'>Subsidiary</td><td class='p-2'>6</td></tr><tr><td class='p-2'>F</td><td class='p-2'>Fail</td><td class='p-2'>7</td></tr></tbody></table></div>
+                    <h4 class='font-semibold text-slate-800 mb-2'>International Conversion Logic</h4>
+                    <p class='text-sm text-slate-600'>1. A grade of <strong>C</strong> (60-69%) is mapped to its upper bound of <strong>69.0%</strong>. <br>2. This corresponds to a <strong>2.70</strong> on the 4.0 scale. <br>3. Other scales are derived mathematically.</p>`,
+                grades: [
+                    { symbol: 'A', points: 1, val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: 'B', points: 2, val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 79.0 }, { symbol: 'C', points: 3, val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 69.0 }, { symbol: 'D', points: 4, val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 59.0 }, { symbol: 'E', points: 5, val4: 1.30, val5: 1.63, val7: 2.28, upperPct: 49.0 }, { symbol: 'S', points: 6, val4: 1.00, val5: 1.25, val7: 1.75, upperPct: 39.0 }, { symbol: 'F', points: 7, val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 34.0 },
+                ]
+            }
+        },
+        "Zambia": {
+            "ECZ": {
+                methodology: `
+                    <h4 class='font-semibold text-slate-800 mb-2'>Native Grading System</h4>
+                     <p class='text-sm text-slate-600 mb-3'>The ECZ uses a numeric scale where 1 is the highest grade. Admission is based on an aggregate score from the best subjects, not a point-per-grade system.</p>
+                    <div class='overflow-x-auto rounded border border-slate-200 mb-4'><table class='min-w-full text-sm'><thead class='bg-slate-50'><tr><th class='p-2 text-left font-medium'>Grade</th><th class='p-2 text-left font-medium'>Description</th></tr></thead><tbody class='bg-white divide-y divide-slate-200'><tr><td class='p-2'>1, 2</td><td class='p-2'>Distinction</td></tr><tr><td class='p-2'>3, 4</td><td class='p-2'>Merit</td></tr><tr><td class='p-2'>5, 6</td><td class='p-2'>Credit</td></tr><tr><td class='p-2'>7, 8</td><td class='p-2'>Satisfactory</td></tr><tr><td class='p-2'>9</td><td class='p-2'>Unsatisfactory</td></tr></tbody></table></div>
+                    <h4 class='font-semibold text-slate-800 mb-2'>International Conversion Logic</h4>
+                    <p class='text-sm text-slate-600'>1. A grade of <strong>3 (Merit)</strong>, which corresponds to <strong>65-69%</strong>, is mapped to its upper bound of <strong>69.0%</strong>. <br>2. This percentage converts to <strong>3.00</strong> on the 4.0 GPA scale. <br>3. Other scales are derived from this base value.</p>`,
+                grades: [
+                    { symbol: '1', desc: 'Distinction', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: '2', desc: 'Distinction', val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 74.0 }, { symbol: '3', desc: 'Merit', val4: 3.00, val5: 3.75, val7: 5.25, upperPct: 69.0 }, { symbol: '4', desc: 'Merit', val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 64.0 }, { symbol: '5', desc: 'Credit', val4: 2.30, val5: 2.88, val7: 4.03, upperPct: 59.0 }, { symbol: '6', desc: 'Credit', val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 54.0 }, { symbol: '7', desc: 'Satisfactory', val4: 1.70, val5: 2.13, val7: 2.98, upperPct: 49.0 }, { symbol: '8', desc: 'Satisfactory', val4: 1.30, val5: 1.63, val7: 2.28, upperPct: 44.0 }, { symbol: '9', desc: 'Unsatisfactory', val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 39.0 },
+                ]
+            }
+        },
+        "Malawi": {
+            "MANEB (MSCE)": {
+                methodology: `
+                    <h4 class='font-semibold text-slate-800 mb-2'>Native Grading System</h4>
+                    <p class='text-sm text-slate-600 mb-3'>MANEB uses a numeric scale from 1 (highest) to 9. University admission is based on an aggregate score from the best six subjects.</p>
+                    <div class='overflow-x-auto rounded border border-slate-200 mb-4'><table class='min-w-full text-sm'><thead class='bg-slate-50'><tr><th class='p-2 text-left font-medium'>Grade</th><th class='p-2 text-left font-medium'>Description</th></tr></thead><tbody class='bg-white divide-y divide-slate-200'><tr><td class='p-2'>1, 2</td><td class='p-2'>Distinction</td></tr><tr><td class='p-2'>3, 4, 5, 6</td><td class='p-2'>Credit</td></tr><tr><td class='p-2'>7, 8</td><td class='p-2'>Pass</td></tr><tr><td class='p-2'>9</td><td class='p-2'>Fail</td></tr></tbody></table></div>
+                    <h4 class='font-semibold text-slate-800 mb-2'>International Conversion Logic</h4>
+                    <p class='text-sm text-slate-600'>1. A grade of <strong>4 (Credit)</strong>, equivalent to <strong>65-69%</strong>, is mapped to its upper bound of <strong>69.0%</strong>. <br>2. This converts to <strong>3.00</strong> on the 4.0 scale. <br>3. Other scales are calculated proportionally from the 4.0 value.</p>`,
+                grades: [
+                    { symbol: '1', desc: 'Distinction', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: '2', desc: 'Distinction', val4: 3.70, val5: 4.63, val7: 6.48, upperPct: 79.0 }, { symbol: '3', desc: 'Credit', val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 74.0 }, { symbol: '4', desc: 'Credit', val4: 3.00, val5: 3.75, val7: 5.25, upperPct: 69.0 }, { symbol: '5', desc: 'Credit', val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 64.0 }, { symbol: '6', desc: 'Credit', val4: 2.30, val5: 2.88, val7: 4.03, upperPct: 59.0 }, { symbol: '7', desc: 'Pass', val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 54.0 }, { symbol: '8', desc: 'Pass', val4: 1.70, val5: 2.13, val7: 2.98, upperPct: 49.0 }, { symbol: '9', desc: 'Fail', val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 44.0 },
+                ]
+            }
+        },
+        "Zimbabwe": {
+            "ZIMSEC (A-Level)": {
+                methodology: `
+                    <h4 class='font-semibold text-slate-800 mb-2'>Native Grading System</h4>
+                    <p class='text-sm text-slate-600 mb-3'>A common point system for university entry is:</p>
+                    <div class='overflow-x-auto rounded border border-slate-200 mb-4'><table class='min-w-full text-sm'><thead class='bg-slate-50'><tr><th class='p-2 text-left font-medium'>Grade</th><th class='p-2 text-left font-medium'>Official Points</th></tr></thead><tbody class='bg-white divide-y divide-slate-200'><tr><td class='p-2'>A</td><td class='p-2'>5</td></tr><tr><td class='p-2'>B</td><td class='p-2'>4</td></tr><tr><td class='p-2'>C</td><td class='p-2'>3</td></tr><tr><td class='p-2'>D</td><td class='p-2'>2</td></tr><tr><td class='p-2'>E</td><td class='p-2'>1</td></tr><tr><td class='p-2'>U</td><td class='p-2'>0</td></tr></tbody></table></div>
+                    <h4 class='font-semibold text-slate-800 mb-2'>International Conversion Logic</h4>
+                    <p class='text-sm text-slate-600'>1. A grade of <strong>B</strong> (70-79%) is mapped to its upper bound of <strong>79.0%</strong>. <br>2. This corresponds to a <strong>3.30</strong> on a 4.0 scale. <br>3. Other scales are derived from this.</p>`,
+                grades: [
+                    { symbol: 'A', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: 'B', val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 79.0 }, { symbol: 'C', val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 69.0 }, { symbol: 'D', val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 59.0 }, { symbol: 'E', val4: 1.30, val5: 1.63, val7: 2.28, upperPct: 49.0 }, { symbol: 'U', val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 39.0 },
+                ]
+            }
+        },
+        "South Africa": {
+            "DBE / IEB (NSC)": {
+                methodology: `
+                    <h4 class='font-semibold text-slate-800 mb-2'>Native Grading System</h4>
+                    <p class='text-sm text-slate-600 mb-3'>Admission is based on an Admission Point Score (APS), where the achievement level is used as the point value.</p>
+                    <div class='overflow-x-auto rounded border border-slate-200 mb-4'><table class='min-w-full text-sm'><thead class='bg-slate-50'><tr><th class='p-2 text-left font-medium'>Level</th><th class='p-2 text-left font-medium'>Description</th><th class='p-2 text-left font-medium'>Official Points (APS)</th></tr></thead><tbody class='bg-white divide-y divide-slate-200'><tr><td class='p-2'>7</td><td class='p-2'>Outstanding</td><td class='p-2'>7</td></tr><tr><td class='p-2'>6</td><td class='p-2'>Meritorious</td><td class='p-2'>6</td></tr><tr><td class='p-2'>5</td><td class='p-2'>Substantial</td><td class='p-2'>5</td></tr><tr><td class='p-2'>4</td><td class='p-2'>Adequate</td><td class='p-2'>4</td></tr><tr><td class='p-2'>3</td><td class='p-2'>Moderate</td><td class='p-2'>3</td></tr><tr><td class='p-2'>2</td><td class='p-2'>Elementary</td><td class='p-2'>2</td></tr><tr><td class='p-2'>1</td><td class='p-2'>Not Achieved</td><td class='p-2'>1</td></tr></tbody></table></div>
+                    <h4 class='font-semibold text-slate-800 mb-2'>International Conversion Logic</h4>
+                    <p class='text-sm text-slate-600'>1. A level of <strong>6 (Meritorious)</strong>, which covers <strong>70-79%</strong>, is mapped to its upper bound of <strong>79.0%</strong>. <br>2. This converts to a <strong>3.30</strong> on the 4.0 scale. <br>3. Other scales are calculated from this base value.</p>`,
+                grades: [
+                    { symbol: '7', desc: 'Outstanding', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: '6', desc: 'Meritorious', val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 79.0 }, { symbol: '5', desc: 'Substantial', val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 69.0 }, { symbol: '4', desc: 'Adequate', val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 59.0 }, { symbol: '3', desc: 'Moderate', val4: 1.30, val5: 1.63, val7: 2.28, upperPct: 49.0 }, { symbol: '2', desc: 'Elementary', val4: 0.70, val5: 0.88, val7: 1.23, upperPct: 39.0 }, { symbol: '1', desc: 'Not Achieved', val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 29.0 },
+                ]
+            }
+        },
+        "Cambridge IGCSE Nations": {
+            "IGCSE / O-Level": {
+                methodology: `
+                    <h4 class='font-semibold text-slate-800 mb-2'>Native Grading System</h4>
+                    <p class='text-sm text-slate-600 mb-3'>Local point systems vary. For example, Botswana uses the following unique scale:</p>
+                    <div class='overflow-x-auto rounded border border-slate-200 mb-4'><table class='min-w-full text-sm'><thead class='bg-slate-50'><tr><th class='p-2 text-left font-medium'>Grade</th><th class='p-2 text-left font-medium'>Botswana Official Points</th></tr></thead><tbody class='bg-white divide-y divide-slate-200'><tr><td class='p-2'>A*</td><td class='p-2'>8</td></tr><tr><td class='p-2'>A</td><td class='p-2'>8</td></tr><tr><td class='p-2'>B</td><td class='p-2'>7</td></tr><tr><td class='p-2'>C</td><td class='p-2'>6</td></tr><tr><td class='p-2'>D</td><td class='p-2'>5</td></tr><tr><td class='p-2'>E</td><td class='p-2'>4</td></tr><tr><td class='p-2'>F, G, U</td><td class='p-2'>0</td></tr></tbody></table></div>
+                    <h4 class='font-semibold text-slate-800 mb-2'>International Conversion Logic</h4>
+                    <p class='text-sm text-slate-600'>1. A grade of <strong>B</strong> (PUM range <strong>70-79%</strong>) is mapped to its upper bound of <strong>79.0%</strong>. <br>2. This converts to a <strong>3.30</strong> on the 4.0 scale. <br>3. Other scales are derived proportionally.</p>`,
+                grades: [
+                    { symbol: 'A*', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: 'A', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 89.0 }, { symbol: 'B', val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 79.0 }, { symbol: 'C', val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 69.0 }, { symbol: 'D', val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 59.0 }, { symbol: 'E', val4: 1.30, val5: 1.63, val7: 2.28, upperPct: 49.0 }, { symbol: 'F', val4: 0.70, val5: 0.88, val7: 1.23, upperPct: 39.0 }, { symbol: 'G', val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 29.0 }, { symbol: 'U', val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 19.0 },
+                ]
+            }
+        },
+        "Cambridge A-Level Nations": {
+            "A-Level": {
+                methodology: `
+                    <h4 class='font-semibold text-slate-800 mb-2'>Native Grading System</h4>
+                    <p class='text-sm text-slate-600 mb-3'>Universities often align with international point systems like the UK's UCAS tariff, where points are awarded for A-Level grades to determine admission eligibility.</p>
+                    <div class='overflow-x-auto rounded border border-slate-200 mb-4'><table class='min-w-full text-sm'><thead class='bg-slate-50'><tr><th class='p-2 text-left font-medium'>Grade</th><th class='p-2 text-left font-medium'>Example UCAS Points</th></tr></thead><tbody class='bg-white divide-y divide-slate-200'><tr><td class='p-2'>A*</td><td class='p-2'>56</td></tr><tr><td class='p-2'>A</td><td class='p-2'>48</td></tr><tr><td class='p-2'>B</td><td class='p-2'>40</td></tr><tr><td class='p-2'>C</td><td class='p-2'>32</td></tr><tr><td class='p-2'>D</td><td class='p-2'>24</td></tr><tr><td class='p-2'>E</td><td class='p-2'>16</td></tr></tbody></table></div>
+                    <h4 class='font-semibold text-slate-800 mb-2'>International Conversion Logic</h4>
+                    <p class='text-sm text-slate-600'>1. A grade of <strong>B</strong> (PUM range <strong>70-79%</strong>) is mapped to its upper bound of <strong>79.0%</strong>. <br>2. This is equivalent to <strong>3.30</strong> on the 4.0 scale. <br>3. Other scales are derived from this base 4.0 value.</p>`,
+                grades: [
+                    { symbol: 'A*', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 100.0 }, { symbol: 'A', val4: 4.00, val5: 5.00, val7: 7.00, upperPct: 89.0 }, { symbol: 'B', val4: 3.30, val5: 4.13, val7: 5.78, upperPct: 79.0 }, { symbol: 'C', val4: 2.70, val5: 3.38, val7: 4.73, upperPct: 69.0 }, { symbol: 'D', val4: 2.00, val5: 2.50, val7: 3.50, upperPct: 59.0 }, { symbol: 'E', val4: 1.30, val5: 1.63, val7: 2.28, upperPct: 49.0 }, { symbol: 'U', val4: 0.00, val5: 0.00, val7: 0.00, upperPct: 39.0 },
+                ]
+            }
+        }
+    };
 
-        const countries = {
-            "Nigeria": "WAEC Nations", "Ghana": "WAEC Nations", "Sierra Leone": "WAEC Nations", "Liberia": "WAEC Nations", "The Gambia": "WAEC Nations", "Kenya": "Kenya", "Uganda": "Uganda", "Tanzania": "Tanzania", "Zambia": "Zambia", "Malawi": "Malawi", "Zimbabwe": "Zimbabwe", "South Africa": "South Africa", "Lesotho": "Cambridge IGCSE Nations", "Eswatini": "Cambridge IGCSE Nations", "Botswana": "Cambridge IGCSE Nations", "Namibia": "Cambridge IGCSE Nations", "Mauritius": "Cambridge A-Level Nations", "Seychelles": "Cambridge A-Level Nations"
-        };
+    const countries = {
+        "Nigeria": "Nigeria",
+        "Ghana": "WAEC Nations",
+        "Sierra Leone": "WAEC Nations",
+        "Liberia": "WAEC Nations",
+        "The Gambia": "WAEC Nations",
+        "Kenya": "Kenya",
+        "Uganda": "Uganda",
+        "Tanzania": "Tanzania",
+        "Zambia": "Zambia",
+        "Malawi": "Malawi",
+        "Zimbabwe": "Zimbabwe",
+        "South Africa": "South Africa",
+        "Lesotho": "Cambridge IGCSE Nations",
+        "Eswatini": "Cambridge IGCSE Nations",
+        "Botswana": "Cambridge IGCSE Nations",
+        "Namibia": "Cambridge IGCSE Nations",
+        "Mauritius": "Cambridge A-Level Nations",
+        "Seychelles": "Cambridge A-Level Nations"
+    };
 
-        const countrySelect = document.getElementById('country-select');
-        const boardSelect = document.getElementById('board-select');
-        const gradesFieldset = document.getElementById('grades-fieldset');
-        const gradesContainer = document.getElementById('grades-container');
-        const addSubjectBtn = document.getElementById('add-subject-btn');
-        const calculateBtn = document.getElementById('calculate-btn');
-        const clearBtn = document.getElementById('clear-btn');
-        const resultsSection = document.getElementById('results-section');
-        const resultGpa4 = document.getElementById('result-gpa4');
-        const resultGpa5 = document.getElementById('result-gpa5');
-        const resultGpa7 = document.getElementById('result-gpa7');
-        const resultPercent = document.getElementById('result-percent');
-        const resultsTableBody = document.getElementById('results-table-body');
-        const accordionContainer = document.getElementById('accordion-container');
-        const methodologyToggle = document.getElementById('methodology-toggle');
-        const methodologyContent = document.getElementById('methodology-content');
-        const methodologyIcon = document.getElementById('methodology-icon');
+    // --- DOM ELEMENTS ---
+    const countrySelect = document.getElementById('country-select');
+    const boardSelect = document.getElementById('board-select');
+    const gradesContainer = document.getElementById('grades-container');
+    const addSubjectBtn = document.getElementById('add-subject-btn');
+    const calculateBtn = document.getElementById('calculate-gpa-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const resultsContainer = document.getElementById('results-container');
+    const methodologyDetails = document.getElementById('methodology-details');
+    
+    function init() {
+        populateCountries();
+        countrySelect.addEventListener('change', updateBoards);
+        boardSelect.addEventListener('change', handleBoardSelection);
+        addSubjectBtn.addEventListener('click', addSubjectRow);
+        calculateBtn.addEventListener('click', calculateGPA);
+        resetBtn.addEventListener('click', resetCalculator);
+    }
 
-
-        document.addEventListener('DOMContentLoaded', () => {
-            populateCountries();
-            populateMethodology();
-            countrySelect.addEventListener('change', handleCountryChange);
-            boardSelect.addEventListener('change', handleBoardChange);
-            addSubjectBtn.addEventListener('click', addGradeRow);
-            calculateBtn.addEventListener('click', calculateGPA);
-            clearBtn.addEventListener('click', resetCalculator);
-            methodologyToggle.addEventListener('click', toggleMethodology);
-            document.body.addEventListener('click', handleCopyClick);
+    function populateCountries() {
+        countrySelect.innerHTML = '<option value="">-- Select a Country --</option>';
+        Object.keys(countries).sort().forEach(country => {
+            const option = document.createElement('option');
+            option.value = country;
+            option.textContent = country;
+            countrySelect.appendChild(option);
         });
+    }
+
+    function updateBoards() {
+        const selectedCountry = countrySelect.value;
+        boardSelect.innerHTML = '';
+        resultsContainer.classList.add('hidden');
         
-        function populateCountries() {
-            Object.keys(countries).sort().forEach(country => {
-                const option = document.createElement('option');
-                option.value = country;
-                option.textContent = country;
-                countrySelect.appendChild(option);
-            });
-        }
-
-        function populateMethodology() {
-            Object.entries(gradingData).forEach(([systemKey, boards]) => {
-                Object.entries(boards).forEach(([boardKey, boardData]) => {
-                    const item = document.createElement('div');
-                    item.className = 'accordion-item border border-gray-200 rounded-lg';
-                    item.dataset.systemId = boardKey; // ID for highlighting
-
-                    item.innerHTML = `
-                        <button class="accordion-header w-full text-left p-4 flex justify-between items-center font-semibold text-gray-700 hover:bg-gray-50">
-                            <span>${boardKey}</span>
-                            <svg class="accordion-icon h-5 w-5 transform transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
-                        </button>
-                        <div class="accordion-content px-4">
-                            <p class="py-4 text-gray-600 border-t border-gray-200">${boardData.methodology}</p>
-                        </div>
-                    `;
-                    accordionContainer.appendChild(item);
-                });
-            });
-
-            // Add event listeners for accordion functionality
-            document.querySelectorAll('.accordion-header').forEach(header => {
-                header.addEventListener('click', () => {
-                    const content = header.nextElementSibling;
-                    const icon = header.querySelector('.accordion-icon');
-                    if (content.style.maxHeight) {
-                        content.style.maxHeight = null;
-                        content.style.paddingTop = '0';
-                        content.style.paddingBottom = '0';
-                        icon.style.transform = 'rotate(0deg)';
-                    } else {
-                        content.style.maxHeight = content.scrollHeight + "px";
-                        content.style.paddingTop = '1rem';
-                        content.style.paddingBottom = '1rem';
-                        icon.style.transform = 'rotate(180deg)';
-                    }
-                });
-            });
-        }
-        
-        function toggleMethodology() {
-            const content = methodologyContent;
-            if (content.style.maxHeight) {
-                content.style.maxHeight = null;
-                methodologyIcon.style.transform = 'rotate(0deg)';
-            } else {
-                content.style.maxHeight = content.scrollHeight + "px";
-                methodologyIcon.style.transform = 'rotate(180deg)';
-            }
-        }
-        
-        function handleCopyClick(e) {
-            const copyBtn = e.target.closest('.copy-btn');
-            if (!copyBtn) return;
-
-            const targetSelector = copyBtn.dataset.clipboardTarget;
-            const targetElement = document.querySelector(targetSelector);
-            if (!targetElement) return;
-
-            const value = targetElement.textContent;
-            
-            // Create a temporary textarea element to copy the text
-            const textarea = document.createElement('textarea');
-            textarea.value = value;
-            textarea.style.position = 'absolute';
-            textarea.style.left = '-9999px';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                // Visual feedback
-                const copyIcon = copyBtn.querySelector('.copy-icon');
-                const successIcon = copyBtn.querySelector('.success-icon');
-                copyIcon.classList.add('hidden');
-                successIcon.classList.remove('hidden');
-                setTimeout(() => {
-                    copyIcon.classList.remove('hidden');
-                    successIcon.classList.add('hidden');
-                }, 1500);
-            } catch (err) {
-                console.error('Failed to copy text: ', err);
-                alert('Could not copy text to clipboard.');
-            }
-            document.body.removeChild(textarea);
-        }
-
-        function handleCountryChange() {
-            const selectedCountry = countrySelect.value;
-            boardSelect.innerHTML = '<option value="">-- Choose a board --</option>';
+        if (!selectedCountry) {
             boardSelect.disabled = true;
-            boardSelect.classList.add('bg-gray-50', 'cursor-not-allowed');
-            gradesFieldset.classList.add('hidden');
-            gradesContainer.innerHTML = '';
-            calculateBtn.disabled = true;
-
-            if (selectedCountry) {
-                const systemKey = countries[selectedCountry];
-                const boards = gradingData[systemKey];
-                Object.keys(boards).forEach(board => {
-                    const option = document.createElement('option');
-                    option.value = board;
-                    option.textContent = board;
-                    boardSelect.appendChild(option);
-                });
-                boardSelect.disabled = false;
-                boardSelect.classList.remove('bg-gray-50', 'cursor-not-allowed');
-            }
-            resetResults();
-            highlightMethodology();
+            boardSelect.classList.add('bg-slate-50');
+            disableActions();
+            return;
         }
 
-        function handleBoardChange() {
-            const selectedBoard = boardSelect.value;
-            gradesContainer.innerHTML = '';
-            subjectCounter = 0;
-            if (selectedBoard) {
-                gradesFieldset.classList.remove('hidden');
-                calculateBtn.disabled = false;
-                addGradeRow(); addGradeRow(); addGradeRow();
-            } else {
-                gradesFieldset.classList.add('hidden');
-                calculateBtn.disabled = true;
-            }
-            resetResults();
-            highlightMethodology(selectedBoard);
-        }
+        const systemKey = countries[selectedCountry];
+        const boards = gradingData[systemKey];
+        Object.keys(boards).forEach(boardName => {
+            const option = document.createElement('option');
+            option.value = boardName;
+            option.textContent = boardName;
+            boardSelect.appendChild(option);
+        });
 
-        let subjectCounter = 0;
-        function addGradeRow() {
-            subjectCounter++;
-            const systemKey = countries[countrySelect.value];
-            const boardKey = boardSelect.value;
-            if (!systemKey || !boardKey) return;
-            const grades = gradingData[systemKey][boardKey].grades;
-            const row = document.createElement('div');
-            row.className = 'subject-row grid grid-cols-12 gap-2 items-center';
-            row.innerHTML = `<div class="col-span-6"><input type="text" placeholder="Subject Name (Optional)" class="form-input mt-1 block w-full pl-3 pr-2 py-2 text-base border-gray-300 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm rounded-md"></div><div class="col-span-5"><select class="grade-select form-select mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm rounded-md"><option value="">-- Grade --</option>${grades.map(g => `<option value="${g.symbol}">${g.symbol}${g.desc ? ` (${g.desc})` : ''}</option>`).join('')}</select></div><div class="col-span-1 text-right"><button class="remove-btn text-gray-400 hover:text-red-600 transition-colors p-1 rounded-full" title="Remove Subject"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg></button></div>`;
-            gradesContainer.appendChild(row);
-            row.querySelector('.remove-btn').addEventListener('click', (e) => {
-                e.currentTarget.closest('.subject-row').remove();
+        boardSelect.disabled = false;
+        boardSelect.classList.remove('bg-slate-50');
+        handleBoardSelection();
+    }
+
+    function handleBoardSelection() {
+        if (!boardSelect.value) {
+            disableActions();
+            return;
+        }
+        gradesContainer.innerHTML = '';
+        addSubjectRow();
+        enableActions();
+        updateGradeDropdowns();
+        updateMethodology();
+    }
+    
+    function disableActions() {
+        addSubjectBtn.disabled = true;
+        calculateBtn.disabled = true;
+        gradesContainer.innerHTML = '';
+        methodologyDetails.innerHTML = '<p class="text-slate-600">Select a country and examination board to see the detailed conversion logic.</p>';
+    }
+
+    function enableActions() {
+        addSubjectBtn.disabled = false;
+        calculateBtn.disabled = false;
+    }
+
+    function addSubjectRow() {
+        const rowId = `row-${Date.now()}`;
+        const row = document.createElement('div');
+        row.id = rowId;
+        row.className = 'grid grid-cols-1 md:grid-cols-6 gap-4 items-center animate-fade-in';
+        row.innerHTML = `
+            <input type="text" placeholder="Subject Name (e.g., Maths)" class="md:col-span-3 w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+            <select class="grade-select md:col-span-2 w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500"></select>
+            <button onclick="document.getElementById('${rowId}').remove()" class="md:col-span-1 p-2 text-red-500 hover:bg-red-100 rounded-full transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="mx-auto" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg>
+            </button>
+        `;
+        gradesContainer.appendChild(row);
+        updateGradeDropdowns();
+    }
+
+    function updateGradeDropdowns() {
+        const selectedCountry = countrySelect.value;
+        const selectedBoard = boardSelect.value;
+        if (!selectedCountry || !selectedBoard) return;
+
+        const systemKey = countries[selectedCountry];
+        const gradeOptions = gradingData[systemKey][selectedBoard].grades;
+
+        document.querySelectorAll('.grade-select').forEach(select => {
+            const currentVal = select.value;
+            select.innerHTML = '<option value="">-- Select Grade --</option>';
+            gradeOptions.forEach(grade => {
+                const option = document.createElement('option');
+                option.value = grade.symbol;
+                option.textContent = `${grade.symbol} ${grade.desc ? `(${grade.desc})` : ''}`;
+                select.appendChild(option);
             });
-        }
+            select.value = currentVal;
+        });
+    }
+
+    function calculateGPA() {
+        const selectedCountry = countrySelect.value;
+        const selectedBoard = boardSelect.value;
+        if (!selectedCountry || !selectedBoard) return;
         
-        function calculateGPA() {
-            const systemKey = countries[countrySelect.value];
-            const boardKey = boardSelect.value;
-            const gradeSystem = gradingData[systemKey][boardKey];
-            const gradeRows = gradesContainer.querySelectorAll('.subject-row');
-            let totalVal4 = 0, totalVal5 = 0, totalVal7 = 0, totalUpperPct = 0;
-            let validSubjectsCount = 0;
-            let tableRowsHTML = '';
+        const systemKey = countries[selectedCountry];
+        const gradeSystem = gradingData[systemKey][selectedBoard];
+
+        let totalPoints = 0, totalVal4 = 0, totalVal5 = 0, totalVal7 = 0, totalPct = 0, count = 0;
+        let tableRows = '';
+
+        const gradeRows = gradesContainer.querySelectorAll('div[id^="row-"]');
+        gradeRows.forEach(row => {
+            const subject = row.querySelector('input[type="text"]').value || 'Unnamed Subject';
+            const gradeSymbol = row.querySelector('select').value;
+
+            if (gradeSymbol) {
+                const gradeInfo = gradeSystem.grades.find(g => g.symbol === gradeSymbol);
+                if (gradeInfo) {
+                    count++;
+                    totalPoints += gradeInfo.points || 0;
+                    totalVal4 += gradeInfo.val4;
+                    totalVal5 += gradeInfo.val5;
+                    totalVal7 += gradeInfo.val7;
+                    totalPct += gradeInfo.upperPct;
+                    tableRows += `<tr><td class='p-2'>${subject}</td><td class='p-2'>${gradeSymbol}</td><td class='p-2'>${gradeInfo.val4.toFixed(2)}</td><td class='p-2'>${(gradeInfo.points !== undefined) ? gradeInfo.points : 'N/A'}</td></tr>`;
+                }
+            }
+        });
+
+        if (count === 0) {
+            // Using a nicer modal/alert in a real app would be better
+            alert('Please enter at least one valid grade.');
+            return;
+        }
+
+        const avgPoints = totalPoints / count;
+        const avgVal4 = totalVal4 / count;
+        const avgVal5 = totalVal5 / count;
+        const avgVal7 = totalVal7 / count;
+        const avgPct = totalPct / count;
+
+        displayResults({ avgPoints, avgVal4, avgVal5, avgVal7, avgPct }, tableRows, gradeSystem);
+    }
+    
+    function displayResults(averages, tableRows, gradeSystem) {
+        resultsContainer.classList.remove('hidden');
+        
+        const createCard = (scale, value, label, hasOfficialPoints) => {
+            let officialPointsHTML = '';
+            if(hasOfficialPoints && scale === "4"){
+                 officialPointsHTML = `<p class="text-sm text-slate-500 mt-2">(Official Avg. Points: ${averages.avgPoints.toFixed(2)})</p>`;
+            }
+             return `
+                <h3 class="text-lg font-semibold text-slate-600">${label}</h3>
+                <p class="text-4xl font-bold my-2" style="color: var(--primary-color);">${value.toFixed(2)}</p>
+                ${officialPointsHTML}
+                <button class="copy-btn absolute top-2 right-2 p-2 text-slate-400 hover:text-indigo-600" data-value="${value.toFixed(2)}">
+                    <svg class="pointer-events-none" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5-.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zM-1 8a.5.5 0 0 1 .5-.5h3.793l-1.147-1.146a.5.5 0 0 1 .708-.708l2 2a.5.5 0 0 1 0 .708l-2 2a.5.5 0 0 1-.708-.708L3.293 8.5H1.5A.5.5 0 0 1-1 8z"/></svg>
+                </button>`;
+        };
+        
+        const hasOfficialPoints = gradeSystem.grades.some(g => g.points !== undefined);
+
+        document.getElementById('result-card-4').innerHTML = createCard("4", averages.avgVal4, "GPA on 4.0 Scale", hasOfficialPoints);
+        document.getElementById('result-card-5').innerHTML = createCard("5", averages.avgVal5, "GPA on 5.0 Scale");
+        document.getElementById('result-card-7').innerHTML = createCard("7", averages.avgVal7, "GPA on 7.0 Scale");
+        document.getElementById('result-card-pct').innerHTML = createCard("pct", averages.avgPct, "Upper Bound %");
+
+        document.getElementById('results-table-container').innerHTML = `
+            <h3 class="text-lg font-semibold mb-3">Your Entered Grades</h3>
+            <div class='overflow-x-auto rounded border border-slate-200'><table class='min-w-full text-sm'><thead class='bg-slate-50'><tr>
+            <th class='p-2 text-left font-medium'>Subject</th><th class='p-2 text-left font-medium'>Grade</th><th class='p-2 text-left font-medium'>4.0 Value</th><th class='p-2 text-left font-medium'>Official Points</th>
+            </tr></thead><tbody class='bg-white divide-y divide-slate-200'>${tableRows}</tbody></table></div>`;
             
-            gradeRows.forEach((row, index) => {
-                const subjectNameInput = row.querySelector('input[type="text"]');
-                const gradeSelect = row.querySelector('.grade-select');
-                const selectedGradeSymbol = gradeSelect.value;
-
-                if (selectedGradeSymbol) {
-                    const gradeInfo = gradeSystem.grades.find(g => g.symbol === selectedGradeSymbol);
-                    if (gradeInfo) {
-                        validSubjectsCount++;
-                        totalVal4 += gradeInfo.val4;
-                        totalVal5 += gradeInfo.val5;
-                        totalVal7 += gradeInfo.val7;
-                        totalUpperPct += gradeInfo.upperPct;
-                        tableRowsHTML += `<tr><td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${subjectNameInput.value || `Subject ${validSubjectsCount}`}</td><td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${gradeInfo.symbol}</td><td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${gradeInfo.val4.toFixed(2)}</td><td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${gradeInfo.val5.toFixed(2)}</td><td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${gradeInfo.val7.toFixed(2)}</td><td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${gradeInfo.upperPct.toFixed(1)}%</td></tr>`;
-                    }
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const valueToCopy = e.currentTarget.dataset.value;
+                const textArea = document.createElement('textarea');
+                textArea.value = valueToCopy;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    const originalIcon = e.currentTarget.innerHTML;
+                    e.currentTarget.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="text-green-500" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/></svg>`;
+                    setTimeout(() => { e.currentTarget.innerHTML = originalIcon; }, 1500);
+                } catch (err) {
+                    console.error('Failed to copy text: ', err);
                 }
+                document.body.removeChild(textArea);
             });
+        });
 
-            if (validSubjectsCount > 0) {
-                resultGpa4.textContent = (totalVal4 / validSubjectsCount).toFixed(2);
-                resultGpa5.textContent = (totalVal5 / validSubjectsCount).toFixed(2);
-                resultGpa7.textContent = (totalVal7 / validSubjectsCount).toFixed(2);
-                resultPercent.textContent = (totalUpperPct / validSubjectsCount).toFixed(1) + '%';
-                resultsTableBody.innerHTML = tableRowsHTML;
-                resultsSection.classList.remove('hidden');
-            } else {
-                alert('Please select at least one valid grade to perform the calculation.');
-                resetResults();
-            }
-        }
-        
-        function resetCalculator() {
-            countrySelect.value = '';
-            handleCountryChange();
-            subjectCounter = 0;
-        }
+        resultsContainer.scrollIntoView({ behavior: 'smooth' });
+    }
 
-        function resetResults() {
-             resultsSection.classList.add('hidden');
-             resultGpa4.textContent = "0.00";
-             resultGpa5.textContent = "0.00";
-             resultGpa7.textContent = "0.00";
-             resultPercent.textContent = "0.0%";
-             resultsTableBody.innerHTML = '';
+    function resetCalculator() {
+        countrySelect.value = '';
+        updateBoards();
+        resultsContainer.classList.add('hidden');
+    }
+
+    function updateMethodology() {
+        const selectedCountry = countrySelect.value;
+        const selectedBoard = boardSelect.value;
+        if (!selectedCountry || !selectedBoard) {
+            methodologyDetails.innerHTML = '<p class="text-slate-600">Select a country and examination board to see the detailed conversion logic.</p>';
+            return;
         }
 
-        function highlightMethodology(selectedBoard = null) {
-            document.querySelectorAll('.accordion-item').forEach(item => {
-                item.classList.remove('highlight');
-                if (selectedBoard && item.dataset.systemId === selectedBoard) {
-                    item.classList.add('highlight');
-                }
-            });
-        }
-    </script>
+        const systemKey = countries[selectedCountry];
+        const methodology = gradingData[systemKey][selectedBoard].methodology;
+        methodologyDetails.innerHTML = methodology;
+    }
+
+    // --- STARTUP ---
+    init();
+});
+</script>
+
 </body>
 </html>
 
